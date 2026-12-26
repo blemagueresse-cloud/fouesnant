@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#11121b">
-    <meta name="description" content="Bienvenue sur le site de Fouesnant. Retrouvez le jeu de mémoire SIMON.">
+    <meta name="description" content="Bienvenue sur le site de Fouesnant. Choisissez entre Simon et Flash Reflex.">
     <title>Accueil — Fouesnant</title>
     <style>
       :root {
@@ -33,7 +33,7 @@
       }
 
       main {
-        width: min(100%, 620px);
+        width: min(100%, 760px);
         text-align: center;
       }
 
@@ -63,27 +63,33 @@
         line-height: 1.6;
       }
 
+      .games {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+        gap: 16px;
+        text-align: left;
+      }
+
       .game-link {
-        display: inline-flex;
-        min-height: 58px;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-        padding: 0 26px;
-        border: 1px solid #c1adff55;
-        border-radius: 16px;
-        background: linear-gradient(135deg, #a88aff, #8261df);
-        box-shadow: 0 14px 40px #8060df35;
-        color: #171322;
-        font-size: 1rem;
-        font-weight: 800;
+        display: flex;
+        min-height: 154px;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 24px;
+        border: 1px solid #ffffff20;
+        border-radius: 20px;
+        background: #ffffff08;
+        color: #f7f5ff;
         text-decoration: none;
-        transition: transform 150ms ease, filter 150ms ease;
+        transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
       }
 
       .game-link:hover {
-        filter: brightness(1.08);
-        transform: translateY(-2px);
+        transform: translateY(-3px);
+        border-color: #ffffff55;
+        background: #ffffff0d;
       }
 
       .game-link:focus-visible {
@@ -91,7 +97,36 @@
         outline-offset: 4px;
       }
 
-      .arrow { font-size: 1.2em; }
+      .game-title {
+        display: block;
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: -.04em;
+      }
+
+      .game-description {
+        display: block;
+        margin-top: 7px;
+        color: #a7a5b8;
+        font-size: .88rem;
+        line-height: 1.5;
+      }
+
+      .game-link.simon { border-color: #a88aff55; }
+      .game-link.simon .game-title, .game-link.simon .arrow { color: #b7a4ff; }
+      .game-link.reflex { border-color: #36caff55; }
+      .game-link.reflex .game-title, .game-link.reflex .arrow { color: #56d5ff; }
+
+      .game-action {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        font-size: .92rem;
+        font-weight: 750;
+      }
+
+      .arrow { font-size: 1.3em; }
 
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -102,10 +137,23 @@
     <main>
       <p class="eyebrow">Bienvenue</p>
       <h1>Foues<span>nant</span></h1>
-      <p class="intro">Bienvenue sur le site. Envie de jouer ? Retrouvez le jeu de mémoire SIMON.</p>
-      <a class="game-link" href="simon.html">
-        Jouer à SIMON <span class="arrow" aria-hidden="true">→</span>
-      </a>
+      <p class="intro">Choisis ton jeu et relève le défi !</p>
+      <nav class="games" aria-label="Choisir un jeu">
+        <a class="game-link simon" href="simon.html">
+          <span>
+            <span class="game-title">SIMON</span>
+            <span class="game-description">Observe la séquence et répète-la sans te tromper.</span>
+          </span>
+          <span class="game-action">Jouer au jeu de mémoire <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+        <a class="game-link reflex" href="flash-reflex.html">
+          <span>
+            <span class="game-title">Flash Reflex</span>
+            <span class="game-description">Teste tes réflexes et vise le meilleur score en 30 secondes.</span>
+          </span>
+          <span class="game-action">Jouer au défi de réflexes <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </nav>
     </main>
   </body>
 </html>
