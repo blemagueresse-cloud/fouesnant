@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17121d">
+    <meta name="description" content="Retrouve Charlie parmi les pièges dans ce jeu de réflexes de Fouesnant.">
+    <title>Où est Charlie ? — Fouesnant</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #17121d;
+        color: #fff8f1;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        --muted: #b6a7b8;
+        --orange: #ffad70;
+        --line: #ffffff19;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 18px;
+        background:
+          radial-gradient(ellipse at 50% 24%, #472837 0, transparent 48%),
+          radial-gradient(ellipse at 8% 92%, #202c3b 0, transparent 34%),
+          #17121d;
+      }
+
+      button { font: inherit; }
+      [hidden] { display: none !important; }
+
+      .shell { width: min(100%, 520px); padding: 14px 0; }
+
+      .topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+
+      .back-link {
+        color: var(--muted);
+        font-size: .85rem;
+        font-weight: 650;
+        text-decoration: none;
+      }
+
+      .back-link:hover { color: white; }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2.4rem, 9vw, 3.6rem);
+        font-weight: 850;
+        letter-spacing: -.075em;
+        line-height: 1;
+        text-align: center;
+      }
+
+      h1 span { color: var(--orange); }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--orange);
+        font-size: .7rem;
+        font-weight: 800;
+        letter-spacing: .22em;
+        text-align: center;
+        text-transform: uppercase;
+      }
+
+      .intro {
+        margin: 12px 0 23px;
+        color: var(--muted);
+        font-size: .92rem;
+        line-height: 1.55;
+        text-align: center;
+      }
+
+      .screen {
+        padding: 25px;
+        border: 1px solid var(--line);
+        border-radius: 23px;
+        background: linear-gradient(145deg, #261d2a, #1d1b27);
+        box-shadow: 0 24px 70px #0007, inset 0 1px #ffffff0b;
+        text-align: center;
+      }
+
+      .charlie-preview {
+        display: grid;
+        width: 108px;
+        height: 108px;
+        place-items: center;
+        margin: 0 auto 17px;
+        border: 1px solid #ffad704d;
+        border-radius: 28px;
+        background: radial-gradient(circle at 35% 25%, #704345, #382735 72%);
+        box-shadow: 0 0 34px #ffad7022;
+      }
+
+      .charlie-preview img, .charlie-preview .emoji { width: 76px; height: 76px; object-fit: contain; }
+      .charlie-preview .emoji { font-size: 4.5rem; line-height: 1; }
+
+      .rules {
+        display: grid;
+        gap: 9px;
+        margin: 0 0 22px;
+        padding: 0;
+        color: #e6dce7;
+        font-size: .9rem;
+        line-height: 1.5;
+        list-style: none;
+        text-align: left;
+      }
+
+      .rules li { display: flex; gap: 10px; }
+      .rules li::before { content: "✦"; color: var(--orange); }
+      .rules strong { color: #fff8f1; }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 9px;
+        margin: 0 0 13px;
+      }
+
+      .stat {
+        padding: 10px 6px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: #ffffff08;
+        text-align: center;
+      }
+
+      .stat-label {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--muted);
+        font-size: .62rem;
+        font-weight: 750;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+      }
+
+      .stat-value {
+        font-size: clamp(1.15rem, 5vw, 1.5rem);
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+      }
+
+      .game-panel {
+        padding: 12px;
+        border: 1px solid #ffad7030;
+        border-radius: 21px;
+        background: linear-gradient(145deg, #211b29, #191722);
+        box-shadow: 0 22px 65px #0006, inset 0 1px #ffffff0b;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 9px;
+      }
+
+      .cell {
+        display: grid;
+        aspect-ratio: 1;
+        min-width: 0;
+        place-items: center;
+        padding: 3px;
+        border: 1px solid #635066;
+        border-radius: 13px;
+        background: linear-gradient(145deg, #34283a, #262332);
+        box-shadow: inset 0 1px #ffffff0a;
+        color: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+      }
+
+      .cell:hover { border-color: #9c7898; }
+      .cell:active { transform: scale(.93); }
+      .cell .emoji { font-size: clamp(1.65rem, 9vw, 2.6rem); line-height: 1; }
+      .cell img { width: 78%; height: 78%; object-fit: contain; }
+
+      .cell.feedback-good {
+        border-color: #70f2ac;
+        background: linear-gradient(145deg, #176947, #113c35);
+        box-shadow: 0 0 20px #48f2aa66, inset 0 0 15px #ffffff20;
+      }
+
+      .cell.feedback-bad {
+        border-color: #ff7188;
+        background: linear-gradient(145deg, #773047, #442337);
+        box-shadow: 0 0 20px #ff607c55, inset 0 0 15px #ffffff18;
+      }
+
+      .cell:focus-visible, button:focus-visible, .back-link:focus-visible {
+        outline: 3px solid white;
+        outline-offset: 3px;
+      }
+
+      .message {
+        min-height: 1.5em;
+        margin: 12px 0 0;
+        color: #e6dce7;
+        font-size: .85rem;
+        text-align: center;
+      }
+
+      .message.good { color: #88f6b8; }
+      .message.bad { color: #ff9aaa; }
+
+      .primary-button {
+        min-height: 48px;
+        padding: 0 25px;
+        border: 0;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #ffc08c, #ff915f);
+        box-shadow: 0 8px 24px #ff915f30;
+        color: #28151b;
+        cursor: pointer;
+        font-weight: 850;
+        transition: filter 140ms ease, transform 140ms ease;
+      }
+
+      .primary-button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+      .primary-button:active { transform: translateY(1px); }
+      .hint { margin: 13px 0 0; color: #8e8296; font-size: .72rem; text-align: center; }
+
+      @media (max-width: 420px) {
+        body { padding: 12px; }
+        .shell { padding: 8px 0; }
+        .topline { margin-bottom: 16px; }
+        .screen { padding: 20px 16px; }
+        .game-panel { padding: 9px; }
+        .grid { gap: 7px; }
+        .cell { border-radius: 10px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <div class="topline">
+        <a class="back-link" href="index.html">← Choisir un jeu</a>
+        <span class="back-link">Partie de 20 secondes</span>
+      </div>
+
+      <p class="eyebrow">Jeu de réflexes · 4 × 4</p>
+      <h1>Où est <span>Charlie&nbsp;?</span></h1>
+      <p class="intro">Repère Charlie dans la foule avant qu’il ne disparaisse !</p>
+
+      <section class="screen" id="welcome-screen" aria-labelledby="welcome-title">
+        <div class="charlie-preview" id="charlie-preview" aria-hidden="true"></div>
+        <h2 id="welcome-title">À la chasse à Charlie !</h2>
+        <ul class="rules">
+          <li>Clique sur <strong>Charlie</strong> pour gagner <strong>10 points</strong>.</li>
+          <li>Les autres personnages sont des pièges : <strong>−5 points</strong>.</li>
+          <li>Une case vide ne change pas ton score. Le score reste toujours positif.</li>
+          <li>La partie dure 20 secondes et accélère toutes les 5 secondes.</li>
+        </ul>
+        <button class="primary-button" id="play-button" type="button">Jouer</button>
+      </section>
+
+      <section id="game-screen" aria-label="Partie en cours" hidden>
+        <section class="stats" aria-label="Statistiques de la partie">
+          <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="score">0</span></div>
+          <div class="stat"><span class="stat-label">Temps</span><span class="stat-value" id="time">20.0</span></div>
+          <div class="stat"><span class="stat-label">Niveau</span><span class="stat-value" id="level">1 / 4</span></div>
+        </section>
+        <div class="game-panel">
+          <div class="grid" id="grid" role="group" aria-label="Grille de 4 par 4"></div>
+          <p class="message" id="message" role="status" aria-live="polite">À toi de jouer !</p>
+        </div>
+        <p class="hint">Charlie vaut +10 · Un piège vaut −5 · Case vide : aucun effet</p>
+      </section>
+
+      <section class="screen" id="result-screen" aria-labelledby="result-title" hidden>
+        <p class="eyebrow">Partie terminée</p>
+        <h2 id="result-title">Bien joué !</h2>
+        <p class="intro">Ton score : <strong id="final-score">0</strong> points</p>
+        <p class="intro">Meilleur score : <strong id="best-score">0</strong> points</p>
+        <p class="intro" id="storage-note" hidden>Le stockage local est bloqué : le meilleur score ne sera pas conservé après cette visite.</p>
+        <button class="primary-button" id="replay-button" type="button">Rejouer</button>
+      </section>
+    </main>
+
+    <script>
+      // Remplace les emojis par { name, src } pour utiliser tes propres fichiers image.
+      const GAME_IMAGES = {
+        target: { name: "Charlie", emoji: "🐶", src: "" },
+        traps: [
+          { name: "Renard", emoji: "🦊", src: "" },
+          { name: "Chat", emoji: "🐱", src: "" },
+          { name: "Grenouille", emoji: "🐸", src: "" },
+          { name: "Panda", emoji: "🐼", src: "" },
+          { name: "Singe", emoji: "🐵", src: "" },
+          { name: "Lapin", emoji: "🐰", src: "" }
+        ]
+      };
+
+      const GAME_DURATION = 20_000;
+      const BEST_KEY = "charlie-best";
+      const LEVELS = [
+        { spawnEvery: 650, visibleFor: 1_000, maxVisible: 2 },
+        { spawnEvery: 500, visibleFor: 760, maxVisible: 3 },
+        { spawnEvery: 360, visibleFor: 520, maxVisible: 4 },
+        { spawnEvery: 220, visibleFor: 300, maxVisible: 5 }
+      ];
+
+      const grid = document.querySelector("#grid");
+      const welcomeScreen = document.querySelector("#welcome-screen");
+      const gameScreen = document.querySelector("#game-screen");
+      const resultScreen = document.querySelector("#result-screen");
+      const scoreDisplay = document.querySelector("#score");
+      const timeDisplay = document.querySelector("#time");
+      const levelDisplay = document.querySelector("#level");
+      const message = document.querySelector("#message");
+      const preview = document.querySelector("#charlie-preview");
+      const storageNote = document.querySelector("#storage-note");
+      const playButton = document.querySelector("#play-button");
+      const replayButton = document.querySelector("#replay-button");
+      const cells = [];
+
+      let score = 0;
+      let storageAvailable = true;
+      let best = readBestScore();
+      let playing = false;
+      let gameEndsAt = 0;
+      let clockInterval;
+      let spawnTimeout;
+      let activeItems = new Map();
+      let feedbackTimeouts = new Map();
+
+      function readBestScore() {
+        try {
+          const value = Number.parseInt(localStorage.getItem(BEST_KEY) || "0", 10);
+          return Number.isFinite(value) ? Math.max(0, value) : 0;
+        } catch {
+          storageAvailable = false;
+          return 0;
+        }
+      }
+
+      function saveBestScore() {
+        try {
+          localStorage.setItem(BEST_KEY, String(best));
+        } catch {
+          storageAvailable = false;
+        }
+      }
+
+      function makeImageContent(item) {
+        if (item.src) {
+          const image = document.createElement("img");
+          image.src = item.src;
+          image.alt = item.name;
+          return image;
+        }
+        const emoji = document.createElement("span");
+        emoji.className = "emoji";
+        emoji.setAttribute("aria-hidden", "true");
+        emoji.textContent = item.emoji;
+        return emoji;
+      }
+
+      function setCellContent(cell, item) {
+        cell.replaceChildren();
+        if (item) cell.append(makeImageContent(item));
+      }
+
+      function setScreen(activeScreen) {
+        welcomeScreen.hidden = activeScreen !== welcomeScreen;
+        gameScreen.hidden = activeScreen !== gameScreen;
+        resultScreen.hidden = activeScreen !== resultScreen;
+      }
+
+      function levelForNow() {
+        const elapsed = GAME_DURATION - Math.max(0, gameEndsAt - Date.now());
+        return Math.min(LEVELS.length - 1, Math.floor(elapsed / 5_000));
+      }
+
+      function showFeedback(index, isGood) {
+        const cell = cells[index];
+        const previousTimeout = feedbackTimeouts.get(index);
+        if (previousTimeout) clearTimeout(previousTimeout);
+        cell.classList.remove("feedback-good", "feedback-bad");
+        cell.classList.add(isGood ? "feedback-good" : "feedback-bad");
+        const timeout = setTimeout(() => {
+          cell.classList.remove("feedback-good", "feedback-bad");
+          feedbackTimeouts.delete(index);
+        }, 330);
+        feedbackTimeouts.set(index, timeout);
+      }
+
+      function removeItem(index, item) {
+        if (activeItems.get(index) !== item) return;
+        clearTimeout(item.timeout);
+        activeItems.delete(index);
+        setCellContent(cells[index], null);
+        cells[index].setAttribute("aria-label", `Case ${index + 1}, vide`);
+      }
+
+      function spawnItem() {
+        if (!playing) return;
+        if (Date.now() >= gameEndsAt) {
+          endGame();
+          return;
+        }
+
+        const levelIndex = levelForNow();
+        const level = LEVELS[levelIndex];
+        if (activeItems.size < level.maxVisible) {
+          const available = cells
+            .map((cell, index) => index)
+            .filter(index => !activeItems.has(index));
+          if (available.length) {
+            const index = available[Math.floor(Math.random() * available.length)];
+            const isTarget = Math.random() < 0.2;
+            const character = isTarget
+              ? GAME_IMAGES.target
+              : GAME_IMAGES.traps[Math.floor(Math.random() * GAME_IMAGES.traps.length)];
+            const item = { ...character, isTarget, timeout: 0 };
+            activeItems.set(index, item);
+            setCellContent(cells[index], item);
+            cells[index].setAttribute("aria-label", `Case ${index + 1}, ${item.name}`);
+            item.timeout = setTimeout(() => {
+              removeItem(index, item);
+            }, level.visibleFor);
+          }
+        }
+        spawnTimeout = setTimeout(spawnItem, level.spawnEvery);
+      }
+
+      function updateClock() {
+        const remaining = Math.max(0, gameEndsAt - Date.now());
+        timeDisplay.textContent = (remaining / 1_000).toFixed(1);
+        levelDisplay.textContent = `${levelForNow() + 1} / ${LEVELS.length}`;
+        if (remaining === 0) endGame();
+      }
+
+      function handleCellClick(index) {
+        if (!playing) return;
+        const item = activeItems.get(index);
+        if (!item) {
+          showFeedback(index, false);
+          message.textContent = "Case vide : aucun effet.";
+          message.className = "message bad";
+          return;
+        }
+
+        const isGood = item.isTarget;
+        score = Math.max(0, score + (isGood ? 10 : -5));
+        scoreDisplay.textContent = String(score);
+        showFeedback(index, isGood);
+        removeItem(index, item);
+        message.textContent = isGood ? "Charlie ! +10 points" : "C’était un piège ! −5 points";
+        message.className = `message ${isGood ? "good" : "bad"}`;
+      }
+
+      function clearGameTimers() {
+        clearInterval(clockInterval);
+        clearTimeout(spawnTimeout);
+        for (const [index, item] of activeItems) {
+          clearTimeout(item.timeout);
+          setCellContent(cells[index], null);
+          cells[index].setAttribute("aria-label", `Case ${index + 1}, vide`);
+        }
+        activeItems.clear();
+        for (const timeout of feedbackTimeouts.values()) clearTimeout(timeout);
+        feedbackTimeouts.clear();
+        cells.forEach(cell => cell.classList.remove("feedback-good", "feedback-bad"));
+      }
+
+      function endGame() {
+        if (!playing) return;
+        playing = false;
+        clearGameTimers();
+        timeDisplay.textContent = "0.0";
+        if (score > best) {
+          best = score;
+          saveBestScore();
+        }
+        document.querySelector("#final-score").textContent = String(score);
+        document.querySelector("#best-score").textContent = String(best);
+        storageNote.hidden = storageAvailable;
+        setScreen(resultScreen);
+      }
+
+      function startGame() {
+        clearGameTimers();
+        score = 0;
+        scoreDisplay.textContent = "0";
+        timeDisplay.textContent = "20.0";
+        levelDisplay.textContent = "1 / 4";
+        message.textContent = "À toi de jouer !";
+        message.className = "message";
+        playing = true;
+        gameEndsAt = Date.now() + GAME_DURATION;
+        setScreen(gameScreen);
+        clockInterval = setInterval(updateClock, 100);
+        spawnItem();
+      }
+
+      for (let index = 0; index < 16; index++) {
+        const cell = document.createElement("button");
+        cell.className = "cell";
+        cell.type = "button";
+        cell.setAttribute("aria-label", `Case ${index + 1}, vide`);
+        cell.addEventListener("click", () => handleCellClick(index));
+        grid.append(cell);
+        cells.push(cell);
+      }
+
+      preview.append(makeImageContent(GAME_IMAGES.target));
+      playButton.addEventListener("click", startGame);
+      replayButton.addEventListener("click", startGame);
+    </script>
+  </body>
+</html>
